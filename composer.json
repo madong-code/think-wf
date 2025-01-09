@@ -5,7 +5,7 @@
     "description": "think orm workflow service",
     "autoload": {
         "psr-4": {
-            "ingenious\\": "src"
+            "think-wf\\": "src"
         }
     },
     "authors": [

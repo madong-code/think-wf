@@ -5,7 +5,7 @@
     "description": "think orm workflow service",
     "autoload": {
         "psr-4": {
-            "think-wf\\": "src"
+            "madong\\think\\wf\\": "src"
         }
     },
     "authors": [

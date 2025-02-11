@@ -1,0 +1,77 @@
+<?php
+/**
+ *+------------------
+ * Ingenious
+ *+------------------
+ * Copyright (c) https://gitee.com/ingenstream/ingenious  All rights reserved.
+ *+------------------
+ * Author: Mr. April (405784684@qq.com)
+ *+------------------
+ * Software Registration Number: 2024SR0694589
+ * Official Website: http://www.ingenstream.cn
+ */
+
+namespace madong\think\wf\model;
+
+use madong\think\wf\basic\BaseModel;
+use madong\ingenious\interface\model\IProcessFormHistory;
+
+class ProcessFormHistory extends BaseModel implements IProcessFormHistory
+{
+
+    /**
+     * 数据表主键
+     *
+     * @var string
+     */
+    protected $pk = 'id';
+
+    /**
+     * 表名
+     *
+     * @var string
+     */
+    protected $name = 'wf_process_form_history';
+
+
+
+    /**
+     * 是否指定时间戳
+     *
+     * @var bool
+     */
+    public $autoWriteTimestamp = true;
+
+
+    protected $appends = ['create_date', 'update_date'];
+
+    protected $json = ['content'];
+
+
+    /**
+     * ID  搜索器
+     *
+     * @param $query
+     * @param $value
+     */
+    public function searchIdAttr($query, $value)
+    {
+        if ($value) {
+            $query->where('id', $value);
+        }
+    }
+
+    /**
+     * 流程设计ID搜索器
+     *
+     * @param $query
+     * @param $value
+     */
+    public function searchProcessFormIdAttr($query, $value)
+    {
+        if ($value) {
+            $query->where('process_form_id', $value);
+        }
+    }
+
+}

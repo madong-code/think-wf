@@ -2,7 +2,7 @@
     "name": "madong/think-wf",
     "type": "library",
     "license": "Apache-2.0",
-    "description": "think orm workflow service",
+    "description": "laravel orm workflow service",
     "autoload": {
         "psr-4": {
             "madong\\think\\wf\\": "src"
@@ -16,6 +16,7 @@
         }
     ],
     "require": {
-        "php": ">=8.1"
+        "php": ">=8.1",
+        "madong/ingenious": "^2.0"
     }
 }

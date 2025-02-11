@@ -32,7 +32,6 @@ class ProcessType extends BaseModel implements IProcessType
      */
     protected $name = 'wf_process_type';
 
-
     /**
      * 是否指定时间戳
      *

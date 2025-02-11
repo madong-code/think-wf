@@ -46,7 +46,7 @@ class ProcessDesign extends BaseModel implements IProcessDesign
      */
     public $autoWriteTimestamp = true;
 
-    protected $appends = ['type_name', 'create_date', 'update_date'];
+    protected $append = ['type_name', 'create_date', 'update_date'];
 
     /**
      * 定义访问器
@@ -80,9 +80,21 @@ class ProcessDesign extends BaseModel implements IProcessDesign
      */
     public function searchNameAttr($query, $value)
     {
-        var_dump($value);
         if (!empty($value)) {
             $query->where('name', $value);
+        }
+    }
+
+    /**
+     * 类型搜索器
+     *
+     * @param $query
+     * @param $value
+     */
+    public function searchTypeIdAttr($query, $value)
+    {
+        if (!empty($value)) {
+            $query->where('type_id', $value);
         }
     }
 

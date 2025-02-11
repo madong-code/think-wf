@@ -74,7 +74,6 @@ class ProcessTypeService extends BaseService implements IProcessTypeService
         [$page, $limit] = Pagination::getPageValue($param);
         $items = $this->dao->selectList($where, '*', $page, $limit, 'sort desc', ['parent'], true);
         $total = $this->dao->count($where, true);
-        var_dump($items->toArray());
         return compact('items', 'total');
     }
 

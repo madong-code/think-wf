@@ -45,7 +45,7 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
         AssertHelper::notNull($param->id ?? '', '参数异常，请检查ID参数');
         AssertHelper::notNull($param->name ?? '', '参数异常，唯一编码不能为空');
         AssertHelper::notTrue($this->checkUniqueName(['notId' => $param->id, 'name' => $param->name]), '唯一编码已存在，请检查name参数');
-        $model = $this->dao->getModel()->where('id', $param->id)->first();
+        $model = $this->dao->getModel()->where('id', $param->id)->find();
         AssertHelper::notNull($model, '资源不存在');
         PropertyCopier::copyProperties($param, $model);
         return $model->save();
@@ -75,10 +75,10 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
         $where = ArrayHelper::paramsFilter($param, [
             ['type_id', ''],
             ['name', ''],
-//            ['enabled', 1],
-//            ['pid', 0],
+            ['display_name', ''],
+            //            ['enabled', 1],
+            ['pid', 0],
         ]);
-//        $where=[];
         [$page, $limit] = Pagination::getPageValue($param);
         $items = $this->dao->selectList($where, '*', $page, $limit, 'name asc', ['types'], true);
         $total = $this->dao->count($where, true);
@@ -90,8 +90,13 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
         AssertHelper::notNull($id, '参数ID不能为空');
         $record = parent::get($id, ['*'], ['types', 'history']);
         if ($record && $record->history) {
-            $latestHistory          = $record->history->sortByDesc('create_time')->first();
-            $record->latest_history = $latestHistory; // 将最新的历史记录添加到模型中
+            $latestHistory          = $record->history->sort(function ($a, $b) {
+                return $b->create_time <=> $a->create_time; // 降序排序
+            })->first(); // 获取第一个元素
+            $record->latest_history = null;
+            if (!empty($latestHistory)) {
+                $record->latest_history = $latestHistory; // 将最新的历史记录添加到模型中
+            }
         }
         return $record;
     }
@@ -125,7 +130,7 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
                 PropertyCopier::copyProperties($data, $historyModel);
                 return $historyModel->save();
             } catch (\Throwable $e) {
-                 throw new LFlowException($e->getMessage());
+                throw new LFlowException($e->getMessage());
             }
         });
     }

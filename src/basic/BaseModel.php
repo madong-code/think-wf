@@ -50,6 +50,7 @@ class BaseModel extends Model
     {
         $this->initialize();
         parent::__construct($data);
+
     }
 
     protected function initialize()
@@ -58,6 +59,23 @@ class BaseModel extends Model
         if (function_exists('getWfPluginConfig') && !empty(getWfPluginConfig())) {
             $this->connection = getWfPluginConfig();
         }
+    }
+
+    /**
+     * 是否自动写入主键
+     *
+     * @return int
+     */
+    protected $autoWriteId = true;
+
+    /**
+     * 自动写入主键
+     *
+     * @return int
+     */
+    public function autoWriteId()
+    {
+        return self::generateSnowflakeID();
     }
 
     /**
@@ -105,7 +123,6 @@ class BaseModel extends Model
     {
         try {
             self::setCreatedBy($model);
-            self::setPrimaryKey($model);
         } catch (\Exception $e) {
             throw new MadongException($e->getMessage());
         }
@@ -151,19 +168,6 @@ class BaseModel extends Model
         if ($uid) {
             $model->setAttr('updated_by', $uid);
         }
-    }
-
-    /**
-     * 设置主键
-     *
-     * @param Model $model
-     *
-     * @return void
-     */
-    private static function setPrimaryKey(Model $model): void
-    {
-        $flakeId             = $model->{$model->pk} ?? self::generateSnowflakeID();
-        $model->{$model->pk} = $flakeId;
     }
 
     /**

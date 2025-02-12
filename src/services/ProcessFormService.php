@@ -95,10 +95,26 @@ class ProcessFormService extends BaseService implements IProcessFormService
 
     public function findById(string|int|array $id): ?IProcessForm
     {
-        $record = $this->dao->get($id, ['*'], ['types', 'history']);
+        $record = $this->dao->getModel()->with(['types', 'history'])->find($id);
         if ($record && $record->history) {
-            $latestHistory          = $record->history->sortByDesc('version')->first();
-            $record->latest_history = $latestHistory; // 将最新的历史记录添加到模型中
+            // 获取历史记录，并按 version 排序
+            $latestHistory          = $record->history->sort(function ($a, $b) {
+                return $b->version <=> $a->version;
+            })->first(); // 获取第一个元素
+            $record->latest_history = $latestHistory;
+        }
+        return $record;
+    }
+
+    public function findByName(string $name): ?IProcessForm
+    {
+        $record = $this->dao->getModel()->where('name', $name)->with(['types', 'history'])->find();
+        if ($record && $record->history) {
+            // 获取历史记录，并按 version 排序
+            $latestHistory          = $record->history->sort(function ($a, $b) {
+                return $b->version <=> $a->version;
+            })->first(); // 获取第一个元素
+            $record->latest_history = $latestHistory;
         }
         return $record;
     }

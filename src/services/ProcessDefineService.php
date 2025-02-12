@@ -101,7 +101,10 @@ class ProcessDefineService extends BaseService implements IProcessDefineService
                 $processFormService = new ProcessFormService();
                 $processForm        = $processFormService->findByName($graph_data->instance_url);
                 if (!empty($processForm)) {
-                    $processDefine->set('form', $processForm->getData('form'));
+                    $latest_history = $processForm->getData('latest_history');
+                    if (!empty($latest_history)) {
+                        $processDefine->set('form', $latest_history->getData('content'));
+                    }
                 }
             }
         }

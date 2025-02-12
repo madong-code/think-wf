@@ -48,7 +48,7 @@ class ProcessForm extends BaseModel implements IProcessForm
     public $autoWriteTimestamp = true;
 
 
-    protected $appends = ['type_name', 'create_date', 'update_date'];
+    protected $append = ['type_name', 'create_date', 'update_date'];
 
 
     /**

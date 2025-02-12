@@ -44,16 +44,6 @@ class ProcessDefine extends BaseModel implements IProcessDefine
     // 追加属性
     protected $append = ['create_date', 'update_date'];
 
-    // 追加的属性
-    public function getCreateDateAttr()
-    {
-        return $this->create_time ? date('Y-m-d H:i:s', strtotime($this->create_time)) : null;
-    }
-
-    public function getUpdateDateAttr()
-    {
-        return $this->update_time ? date('Y-m-d H:i:s', strtotime($this->update_time)) : null;
-    }
 
     public function searchNameAttr($query, $value)
     {

@@ -31,37 +31,28 @@ class ProcessTask extends BaseModel implements IProcessTask
 
     protected $json = ['variable']; // 将 JSON 字段转换为 PHP 数组
 
-    protected static function init()
+    // 删除后移除管理的参与人
+    public static function onAfterDelete($model)
     {
-        parent::init();
-        static::event('before_delete', function ($model) {
-            $model->actors()->delete();
-        });
-    }
-
-    // 追加属性
-    public function getCreateDateAttr()
-    {
-        $createTime = $this->getAttr($this->createTime);
-        return $createTime ? date('Y-m-d H:i:s', strtotime($createTime)) : null;
-    }
-
-    public function getUpdateDateAttr()
-    {
-        $updateTime = $this->getAttr($this->updateTime);
-        return $updateTime ? date('Y-m-d H:i:s', strtotime($updateTime)) : null;
+        $model->actors()->delete();
     }
 
     public function getExpireDateAttr(): ?string
     {
         $expireTime = $this->getAttr('expire_time');
-        return $expireTime ? Carbon::createFromTimestamp($expireTime)->setTimezone(config('app.default_timezone'))->format('Y-m-d H:i:s') : null;
+        if (empty($expireTime) || is_string($expireTime)) {
+            return null;
+        }
+        return date('Y-m-d H:i:s', $expireTime);
     }
 
     public function getFinishDateAttr(): ?string
     {
         $finishTime = $this->getAttr('finish_time');
-        return $finishTime ? Carbon::createFromTimestamp($finishTime)->setTimezone(config('app.default_timezone'))->format('Y-m-d H:i:s') : null;
+        if (empty($finishTime) || is_string($finishTime)) {
+            return null;
+        }
+        return date('Y-m-d H:i:s', $finishTime);
     }
 
     // 查询作用域

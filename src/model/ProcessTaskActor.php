@@ -33,35 +33,22 @@ class ProcessTaskActor extends BaseModel implements IProcessTaskActor
 
 
 
-    // 追加属性
-    public function getCreateDateAttr()
-    {
-        $createTime = $this->getAttr($this->createTime);
-        return $createTime ? date('Y-m-d H:i:s', strtotime($createTime)) : null;
-    }
-
-    public function getUpdateDateAttr()
-    {
-        $updateTime = $this->getAttr($this->updateTime);
-        return $updateTime ? date('Y-m-d H:i:s', strtotime($updateTime)) : null;
-    }
-
     // 查询作用域
-    public function scopeIdAttr($query, $value)
+    public function searchIdAttr($query, $value)
     {
         if (!empty($value)) {
             $query->where('id', $value);
         }
     }
 
-    public function scopeProcessTaskIdAttr($query, $value)
+    public function searchProcessTaskIdAttr($query, $value)
     {
         if (!empty($value)) {
             $query->where('process_task_id', $value);
         }
     }
 
-    public function scopeActorIdAttr($query, $value)
+    public function searchActorIdAttr($query, $value)
     {
         if (!empty($value)) {
             $query->where('actor_id', $value);

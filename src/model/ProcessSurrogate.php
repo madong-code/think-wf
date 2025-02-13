@@ -40,7 +40,7 @@ class ProcessSurrogate extends BaseModel implements IProcessSurrogate
      */
     public $autoWriteTimestamp = true;
 
-    protected $appends = ['type_id', 'display_name', 'version', 'create_date', 'update_date', 'start_date', 'end_date'];
+    protected $append = ['type_id', 'display_name', 'version', 'create_date', 'update_date', 'start_date', 'end_date'];
 
 
     public function getStartDateAttr(): ?string

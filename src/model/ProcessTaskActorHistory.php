@@ -42,7 +42,7 @@ class ProcessTaskActorHistory extends BaseModel implements IProcessTaskActor
     public $autoWriteTimestamp = true;
 
 
-    protected $appends = ['instance_state', 'create_date', 'update_date'];
+    protected $append = ['instance_state', 'create_date', 'update_date'];
 
 
     /**

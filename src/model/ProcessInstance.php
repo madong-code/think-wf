@@ -39,8 +39,6 @@ class ProcessInstance extends BaseModel implements IProcessInstance
      */
     protected $name = 'wf_process_instance';
 
-
-
     /**
      * 是否指定时间戳
      *
@@ -48,11 +46,10 @@ class ProcessInstance extends BaseModel implements IProcessInstance
      */
     public $autoWriteTimestamp = true;
 
-
     // 定义字段的数据类型
     protected $json = ['variable'];
 
-    protected $appends = ['ext', 'form_data', 'create_date', 'update_date'];
+    protected $append = ['ext', 'form_data', 'create_date', 'update_date'];
 
     /**
      * 定义访问器
@@ -175,10 +172,19 @@ class ProcessInstance extends BaseModel implements IProcessInstance
     public function getFormDataAttr(): \stdClass
     {
         $formData = new \stdClass();
-        $ext      = $this->getAttr('variable');
+        $ext      = $this->getData('variable');
         if (empty($ext)) {
             return (object)[];
         }
+        if (is_string($ext)) {
+            $ext = json_decode($ext, true);
+        }
+
+        //解决关联输出的时候是stdclass格式转换异常
+        if ($ext instanceof \stdClass) {
+            $ext = (array)$ext;
+        }
+
         // 过滤以 'f_' 开头的键
         $formDataKeys = array_filter(array_keys($ext), function ($key) {
             return str_starts_with($key, ProcessConstEnum::FORM_DATA_PREFIX->value);
@@ -186,7 +192,7 @@ class ProcessInstance extends BaseModel implements IProcessInstance
         foreach ($formDataKeys as $key) {
             $formData->{$key} = $ext[$key] ?? '';
         }
-        return $formData;
+        return (object)[];
     }
 
     /**

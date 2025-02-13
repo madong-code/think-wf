@@ -39,7 +39,7 @@ class ProcessTaskDao extends BaseDao
         $tmap = ArrayHelper::filterArray(ArrayHelper::paramsFilter($where, [
             ['id'],
             ['task_name', '', '', 'name'],
-            ['task_state',ProcessTaskStateEnum::DOING->value],
+            ['task_state', ProcessTaskStateEnum::DOING->value],
             ['perform_type'],
             ['task_display_name', '', '', 'display_name'],
             ['operator'],
@@ -54,21 +54,24 @@ class ProcessTaskDao extends BaseDao
             ['process_name', '', '', 'name'],
             ['process_display_name', '', '', 'display_name'],
         ]));
-        $query = $this->getModel()->with(['instance.define','actors'])
+
+        $query = $this->getModel()
+            ->with(['instance.define', 'actors'])
             ->where($tmap)
-            ->whereHas('instance', function ($query) use ($imap, $dmap) {
-                if (!empty($imap)) {
-                    $query->where($imap);
-                }
-                // 将 $dmap 的条件放入 define 的子闭包中
-                $query->whereHas('define', function ($query) use ($dmap) {
-                    if (!empty($dmap)) {
-                        $query->where($dmap);
-                    }
-                });
-            })
-            ->orderBy('create_time', 'desc')
-            ->first();
+            //think-orm 不支持whereHas 待优化
+//                ->hasWhere('instance.define', function ($query) use ($imap, $dmap) {
+//                    if (!empty($imap)) {
+//                        $query->where($imap);
+//                    }
+            // 将 $dmap 的条件放入 define 的子闭包中
+//                    $query->whereHas('define', function ($query) use ($dmap) {
+//                        if (!empty($dmap)) {
+//                            $query->where($dmap);
+//                        }
+//                    });
+//                })
+            ->order('create_time', 'desc')
+            ->find();
         return $query ?? null;
     }
 }

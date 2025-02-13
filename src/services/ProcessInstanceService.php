@@ -142,7 +142,6 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
         }
         //添加期望时间
         $processDefineService = ServiceContext::find(IProcessDefineService::class);
-
         $processModel = $processDefineService->processDefineToModel($processDefine);
         $expireTime   = $processModel->getExpireTime();
         if (!empty($expireTime)) {
@@ -154,7 +153,6 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
 
         // 追加用户信息到参数
         ProcessFlowUtils::addUserInfoToArgs($operator, $args);
-
 
         // 追加自动构造标题
         ProcessFlowUtils::addAutoGenTitle($processDefine->getData('display_name'), $args);
@@ -357,16 +355,14 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
     {
         $configuration = ServiceContext::getBackupConfig();
         if (empty($configuration)) {
-            throw new LFlowException('没有找到上下文引擎配置');
+            throw new LFlowException('没有上下文引擎配置');
         }
         $operator        = $args->get(ProcessConstEnum::USER_USER_ID->value);
         $engines         = new ProcessEngines($configuration);
 
         $processInstance = $engines->startProcessInstanceById($processDefineId, $operator, $args);
-
         //获取进行中的任务
         $processTaskList = $engines->processTaskService()->getDoingTaskList($processInstance->getData('id'), '');
-
         // 取任务自动执行
         foreach ($processTaskList as $processTask) {
             $args->put(ProcessConstEnum::SUBMIT_TYPE->value, ProcessSubmitTypeEnum::APPLY->value);
@@ -379,10 +375,6 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
     {
         $vo            = new HighLightVirtual();
         $configuration = ServiceContext::getBackupConfig();
-        if (empty($configuration)) {
-            //如果没有从配置获取
-            $configuration = config('ingenious');
-        }
         if (empty($configuration)) {
             throw new LFlowException('没有找到上下文引擎配置');
         }

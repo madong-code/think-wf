@@ -46,7 +46,7 @@ class ProcessDefineFavorite extends BaseModel implements IProcessDefineFavorite
      */
     public $autoWriteTimestamp = true;
 
-    protected $appends = ['create_date', 'update_date'];
+    protected $append = ['create_date', 'update_date'];
 
     public function define()
     {

@@ -43,7 +43,7 @@ class ProcessInstanceHistory extends BaseModel implements IProcessInstanceHistor
     public $autoWriteTimestamp = true;
 
 
-    protected $appends = ['ext', 'form_data','create_date', 'update_date'];
+    protected $append = ['ext', 'form_data','create_date', 'update_date'];
 
     // 定义字段的数据类型
     protected $json = ['variable'];

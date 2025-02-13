@@ -55,18 +55,18 @@ class ProcessTaskHistoryDao extends BaseDao
         ]));
         $query = $this->getModel()->with(['instance.define', 'actors'])
             ->where($tmap)
-            ->whereHas('instance', function ($query) use ($imap, $dmap) {
-                if (!empty($imap)) {
-                    $query->where($imap);
-                }
-                // 将 $dmap 的条件放入 define 的子闭包中
-                $query->whereHas('define', function ($query) use ($dmap) {
-                    if (!empty($dmap)) {
-                        $query->where($dmap);
-                    }
-                });
-            })
-            ->orderBy('create_time', 'desc')
+//            ->whereHas('instance', function ($query) use ($imap, $dmap) {
+//                if (!empty($imap)) {
+//                    $query->where($imap);
+//                }
+//                // 将 $dmap 的条件放入 define 的子闭包中
+//                $query->whereHas('define', function ($query) use ($dmap) {
+//                    if (!empty($dmap)) {
+//                        $query->where($dmap);
+//                    }
+//                });
+//            })
+            ->order('create_time', 'desc')
             ->first();
         return $query ?? null;
     }

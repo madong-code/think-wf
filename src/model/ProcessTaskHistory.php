@@ -13,7 +13,6 @@
 
 namespace madong\think\wf\model;
 
-use Carbon\Carbon;
 use madong\ingenious\interface\model\IProcessTaskHistory;
 use madong\think\wf\basic\BaseModel;
 
@@ -41,7 +40,7 @@ class ProcessTaskHistory extends BaseModel implements IProcessTaskHistory
      */
     public $autoWriteTimestamp = true;
 
-    protected $appends = ['create_date', 'update_date', 'expire_date', 'finish_date'];
+    protected $append = ['create_date', 'update_date', 'expire_date', 'finish_date'];
 
     protected $json = ['variable'];
 

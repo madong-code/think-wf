@@ -82,7 +82,6 @@ abstract class BaseDao
         } else {
             $model = $this->getModel()->where($where);
         }
-        var_dump($model);
         return $model->field($field)->when($page && $limit, function ($query) use ($page, $limit) {
             $query->page($page, $limit);
         })->when($order !== '', function ($query) use ($order) {

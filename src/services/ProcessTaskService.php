@@ -195,7 +195,6 @@ class ProcessTaskService extends BaseService implements IProcessTaskService
      */
     public function createTask(TaskModel $taskModel, IExecution $execution): ?array
     {
-
         $taskList = [];
         $model    = $this->dao->getModel();
         $model->set('perform_type', ProcessTaskPerformTypeEnum::NORMAL->value);

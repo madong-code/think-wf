@@ -13,7 +13,6 @@
 
 namespace madong\think\wf\model;
 
-use Illuminate\Support\Carbon;
 use madong\ingenious\enums\ProcessConstEnum;
 use madong\ingenious\interface\model\IProcessInstance;
 use madong\think\wf\basic\BaseModel;

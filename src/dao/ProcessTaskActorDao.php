@@ -12,6 +12,7 @@
 
 namespace madong\think\wf\dao;
 
+use madong\helper\DateTime;
 use madong\think\wf\basic\BaseDao;
 use madong\ingenious\libs\utils\ArrayHelper;
 use madong\think\wf\basic\BaseModel;
@@ -20,6 +21,7 @@ use madong\think\wf\model\ProcessTask;
 use madong\think\wf\model\ProcessInstance;
 use madong\think\wf\model\ProcessDefine;
 use think\facade\Db;
+use madong\ingenious\enums\ProcessConstEnum;
 
 class ProcessTaskActorDao extends BaseDao
 {
@@ -31,32 +33,44 @@ class ProcessTaskActorDao extends BaseDao
 
     public function getList($where = [], $field = ['*'], $page = 0, $limit = 0, $order = '', $with = []): array
     {
+        //1.表前缀
+        $paPrefix = 'pa.';
+        $ptPrefix = 'pt.';
+        $pdPrefix = 'pd.';
+        $piPrefix = 'pi.';
+
+        //2.过滤条件
         $amap = ArrayHelper::filterArray(ArrayHelper::paramsFilter($where, [
-            ['actor_id'],
+            ['actor_id', '', '', $paPrefix . 'actor_id'],
         ]));
         $tmap = ArrayHelper::filterArray(ArrayHelper::paramsFilter($where, [
-            ['task_name', '', '', 'name'],
-            ['task_state'],
-            ['perform_type'],
-            ['task_display_name', '', '', 'display_name'],
-            ['operator'],
+            ['task_name', '', '', $ptPrefix . 'name'],
+            ['task_state', '', '', $ptPrefix . 'task_state'],
+            ['perform_type', '', '', $ptPrefix . 'perform_type'],
+            ['task_display_name', '', '', $ptPrefix . 'display_name'],
+            ['operator', '', '', $ptPrefix . 'operator'],
         ]));
         $imap = ArrayHelper::filterArray(ArrayHelper::paramsFilter($where, [
-            ['business_no'],
-            ['instance_name', '', '', 'name'],
-            ['instance_display_name', '', '', 'display_name'],
+            ['business_no', '', '', $piPrefix . 'business_no'],
+            ['instance_name', '', '', $piPrefix . 'name'],
+            ['instance_display_name', '', '', $piPrefix . 'display_name'],
         ]));
 
         $dmap = ArrayHelper::filterArray(ArrayHelper::paramsFilter($where, [
-            ['process_name', '', '', 'name'],
-            ['process_display_name', '', '', 'display_name'],
+            ['process_name', '', '', $pdPrefix . 'name'],
+            ['process_display_name', '', '', $pdPrefix . 'display_name'],
         ]));
 
+        //3.组装条件
+        $where = array_merge($amap, $tmap, $imap, $dmap);
+
+        //4. 获取表名
         $actor    = ProcessTaskActor::getTableName();
         $task     = ProcessTask::getTableName();
         $define   = ProcessDefine::getTableName();
         $instance = ProcessInstance::getTableName();
 
+        //5.定义表字段
         $actorField = self::prefixFields([
             'id',
             'process_task_id',
@@ -65,7 +79,7 @@ class ProcessTaskActorDao extends BaseDao
             'create_by',
             'update_time',
             'update_by',
-        ], 'pta.');
+        ], $paPrefix);
         $taskField  = self::prefixFields([
             'id',
             'process_instance_id',
@@ -84,7 +98,7 @@ class ProcessTaskActorDao extends BaseDao
             'create_by',
             'update_time',
             'update_by',
-        ], 'pt.');
+        ], $ptPrefix);
 
         $instanceField = self::prefixFields([
             'id',
@@ -100,7 +114,7 @@ class ProcessTaskActorDao extends BaseDao
             'create_user',
             'update_time',
             'update_user',
-        ], 'pi.');
+        ], $piPrefix);
 
         $defineField = self::prefixFields([
             'id',
@@ -118,24 +132,28 @@ class ProcessTaskActorDao extends BaseDao
             'update_time',
             'update_user',
             'delete_time',
-        ], 'pd.');
+        ], $pdPrefix);
 
-        $field = self::mergeFieldStrings([$actorField, $taskField,$instanceField, $defineField]);
+        //6.合并字段并转换字符串
+        $field = self::mergeFieldStrings([$actorField, $taskField, $instanceField, $defineField]);
 
+        //7.获取数据库链接
         $connection = null;
         if (function_exists('getWfPluginConfig') && !empty(getWfPluginConfig())) {
             $connection = getWfPluginConfig();
         }
 
-        // 查询主模型并关联其他模型
+        // 8.查询主模型并关联其他模型
+        $main  = explode('.', $paPrefix)[0];
         $query = Db::connect($connection)
             ->table($actor)
-            ->alias('pta')
+            ->alias($main)
             ->field($field)
-            ->join([$task => 'pt'], 'pta.process_task_id = pt.id')
+            ->join([$task => 'pt'], 'pa.process_task_id = pt.id')
             ->join([$instance => 'pi'], 'pt.process_instance_id = pi.id')
             ->join([$define => 'pd'], 'pi.process_define_id = pd.id')
-            ->order('pta.create_time', 'desc');
+            ->where($where)
+            ->order('pa.create_time', 'desc');
 
         // 选择字段并获取数据
         $data = $query->page($page, $limit)->select()->toArray();
@@ -143,15 +161,15 @@ class ProcessTaskActorDao extends BaseDao
         $result = [];
         foreach ($data as $item) {
             $result[] = [
-                'id'              => $item['pta_id'],
-                'process_task_id' => $item['pta_process_task_id'],
-                'actor_id'        => $item['pta_actor_id'],
-                'create_time'     => $item['pta_create_time'],
-                'create_by'       => $item['pta_create_by'],
-                'update_time'     => $item['pta_update_time'],
-                'update_by'       => $item['pta_update_by'],
-//                'create_date'     => $item['pta_create_date'],
-//                'update_date'     => $item['pta_update_date'],
+                'id'              => $item['pa_id'],
+                'process_task_id' => $item['pa_process_task_id'],
+                'actor_id'        => $item['pa_actor_id'],
+                'create_time'     => $item['pa_create_time'],
+                'create_by'       => $item['pa_create_by'],
+                'update_time'     => $item['pa_update_time'],
+                'update_by'       => $item['pa_update_by'],
+                'create_date'     => DateTime::timestampToString($item['pa_create_time']),
+                'update_date'     => DateTime::timestampToString($item['pa_update_time']),
                 'task'            => [
                     'id'                  => $item['pt_id'],
                     'process_instance_id' => $item['pt_process_instance_id'],
@@ -163,14 +181,14 @@ class ProcessTaskActorDao extends BaseDao
                     'operator'            => $item['pt_operator'],
                     'finish_time'         => $item['pt_finish_time'],
                     'expire_time'         => $item['pt_expire_time'],
-                    'variable'            => $item['pt_variable'], // 如果需要，可以进一步处理
+                    'variable'            => self::convertToArrayOrObject($item['pt_variable'], [], true), // 如果需要，可以进一步处理
                     'create_time'         => $item['pt_create_time'],
                     'create_by'           => $item['pt_create_by'],
                     'update_time'         => $item['pt_update_time'],
                     'update_by'           => $item['pt_update_by'],
-//                    'create_date'         => $item['pt_create_date'],
-//                    'update_date'         => $item['pt_update_date'],
-//                    'expire_date'         => $item['pt_expire_date'],
+                    'create_date'         => DateTime::timestampToString($item['pt_create_time']),
+                    'update_date'         => DateTime::timestampToString($item['pt_update_time']),
+                    'expire_date'         => DateTime::timestampToString($item['pt_expire_time']),
                 ],
                 'instance'        => [
                     'id'                => $item['pi_id'],
@@ -179,13 +197,14 @@ class ProcessTaskActorDao extends BaseDao
                     'state'             => $item['pi_state'],
                     'business_no'       => $item['pi_business_no'],
                     'operator'          => $item['pi_operator'],
-                    'variable'          => $item['pi_variable'], // 如果需要，可以进一步处理
+                    'variable'          => self::convertToArrayOrObject($item['pi_variable'], [], true), // 如果需要，可以进一步处理
+                    'form_data'         => $this->getFormData($item['pi_variable']),
                     'create_time'       => $item['pi_create_time'],
                     'create_user'       => $item['pi_create_user'],
                     'update_time'       => $item['pi_update_time'],
                     'update_user'       => $item['pi_update_user'],
-//                    'create_date'       => $item['pi_.create_date'],
-//                    'update_date'       => $item['pi_.update_date'],
+                    'create_date'       => DateTime::timestampToString($item['pi_create_time']),
+                    'update_date'       => DateTime::timestampToString($item['pi_update_time']),
                     'define'            => [
                         'id'           => $item['pd_id'],
                         'type_id'      => $item['pd_type_id'],
@@ -195,14 +214,14 @@ class ProcessTaskActorDao extends BaseDao
                         'description'  => $item['pd_description'],
                         'enabled'      => $item['pd_enabled'],
                         'is_active'    => $item['pd_is_active'],
-                        'content'      => $item['pd_content'], // 进一步处理内容
+                        'content'      => self::convertToArrayOrObject($item['pd_content'], [], true),  // 进一步处理内容
                         'version'      => $item['pd_version'],
                         'create_time'  => $item['pd_create_time'],
                         'create_user'  => $item['pd_create_user'],
                         'update_time'  => $item['pd_update_time'],
                         'update_user'  => $item['pd_update_user'],
-//                        'create_date'  => $item['pd_.create_date'],
-//                        'update_date'  => $item['pd_.update_date'],
+                        'create_date'  => DateTime::timestampToString($item['pd_create_time']),
+                        'update_date'  => DateTime::timestampToString($item['pd_update_time']),
                     ],
                 ],
             ];
@@ -251,4 +270,67 @@ class ProcessTaskActorDao extends BaseDao
         }
         return implode(',', array_keys($fields));
     }
+
+    /**
+     * 字符串json转数组对象
+     *
+     * @param string $jsonString
+     * @param array  $additionalData
+     * @param bool   $toObject
+     *
+     * @return array|mixed|null
+     */
+    public static function convertToArrayOrObject(string $jsonString, array $additionalData = [], bool $toObject = false)
+    {
+        // 将 JSON 字符串转换为数组或对象
+        $data = json_decode($jsonString, $toObject);
+
+        // 如果转换为数组，合并其他数据
+        if (is_array($data)) {
+            return array_merge($data, $additionalData);
+        }
+
+        // 如果转换为对象，合并其他数据
+        if (is_object($data)) {
+            foreach ($additionalData as $key => $value) {
+                $data->$key = $value;
+            }
+            return $data;
+        }
+
+        return null; // 如果解析失败，返回 null
+    }
+
+    /**
+     * 筛选表单数据
+     *
+     * @param mixed $ext
+     *
+     * @return \stdClass
+     */
+    public function getFormData(mixed $ext): \stdClass
+    {
+        $formData = new \stdClass();
+        if (empty($ext)) {
+            return $formData;
+        }
+
+        if (is_string($ext)) {
+            $ext = json_decode($ext, true);
+        }
+
+        if ($ext instanceof \stdClass) {
+            $ext = (array)$ext;
+        }
+
+        // 过滤以 'f_' 开头的键
+        $formDataKeys = array_filter(array_keys($ext), function ($key) {
+            return str_starts_with($key, ProcessConstEnum::FORM_DATA_PREFIX->value);
+        });
+        foreach ($formDataKeys as $key) {
+            $formData->{$key} = $ext[$key];
+        }
+        return $formData;
+    }
+
 }

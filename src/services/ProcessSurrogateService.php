@@ -89,12 +89,7 @@ class ProcessSurrogateService extends BaseService implements IProcessSurrogateSe
 
     public function findById(string|int $id): ?IProcessSurrogate
     {
-        $model = $this->dao->get($id);
-        if (!empty($model)) {
-            $model->set('start_time', date('Y-m-d', $model->getData('start_time')));
-            $model->set('end_time', date('Y-m-d', $model->getData('end_time')));
-        }
-        return $model;
+        return $this->dao->get($id,['*'],['define']);
     }
 
     public function getSurrogate(string|int $operator, string|int $processName): ?string

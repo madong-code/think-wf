@@ -191,7 +191,7 @@ class ProcessInstance extends BaseModel implements IProcessInstance
         foreach ($formDataKeys as $key) {
             $formData->{$key} = $ext[$key] ?? '';
         }
-        return (object)[];
+        return $formData;
     }
 
     /**

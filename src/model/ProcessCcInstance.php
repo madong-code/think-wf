@@ -41,16 +41,6 @@ class ProcessCcInstance extends BaseModel implements IProcessCcInstance
     // 追加属性
     protected $append = ['create_date', 'update_date'];
 
-    // 追加的属性
-    protected function getCreateDateAttr()
-    {
-        return $this->create_time ? date('Y-m-d H:i:s', strtotime($this->create_time)) : null;
-    }
-
-    protected function getUpdateDateAttr()
-    {
-        return $this->update_time ? date('Y-m-d H:i:s', strtotime($this->update_time)) : null;
-    }
 
     // 关联 ProcessInstance 模型
     public function instance()

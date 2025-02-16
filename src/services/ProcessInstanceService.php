@@ -90,8 +90,6 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
                 }
             }
         }], true)->toArray();
-//        $items = $this->dao->selectList($where, '*', $page, $limit, 'create_time', [], true)->toArray();
-//        var_dump($items);
 
         $total = $this->dao->count($where, true);
         foreach ($items as $key => $value) {
@@ -133,6 +131,7 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
         $model->set('process_define_id', $processDefine->getData('id'));
         $model->set('operator', $operator);
         $model->set('state', ProcessInstanceStateEnum::DOING->value);
+
         // 业务流水号从流程变量中获取
         $model->set('business_no', $args->{ProcessConstEnum::BUSINESS_NO->value} ?? '');
         if (empty($args->get(ProcessConstEnum::BUSINESS_NO->value))) {
@@ -142,8 +141,8 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
         }
         //添加期望时间
         $processDefineService = ServiceContext::find(IProcessDefineService::class);
-        $processModel = $processDefineService->processDefineToModel($processDefine);
-        $expireTime   = $processModel->getExpireTime();
+        $processModel         = $processDefineService->processDefineToModel($processDefine);
+        $expireTime           = $processModel->getExpireTime();
         if (!empty($expireTime)) {
             $dateTime = ProcessFlowUtils::processTime($expireTime, $args);
             if ($dateTime !== null) {
@@ -153,6 +152,7 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
 
         // 追加用户信息到参数
         ProcessFlowUtils::addUserInfoToArgs($operator, $args);
+
 
         // 追加自动构造标题
         ProcessFlowUtils::addAutoGenTitle($processDefine->getData('display_name'), $args);
@@ -357,12 +357,14 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
         if (empty($configuration)) {
             throw new LFlowException('没有上下文引擎配置');
         }
-        $operator        = $args->get(ProcessConstEnum::USER_USER_ID->value);
-        $engines         = new ProcessEngines($configuration);
+        $operator = $args->get(ProcessConstEnum::USER_USER_ID->value);
+        $engines  = new ProcessEngines($configuration);
 
         $processInstance = $engines->startProcessInstanceById($processDefineId, $operator, $args);
+
         //获取进行中的任务
         $processTaskList = $engines->processTaskService()->getDoingTaskList($processInstance->getData('id'), '');
+
         // 取任务自动执行
         foreach ($processTaskList as $processTask) {
             $args->put(ProcessConstEnum::SUBMIT_TYPE->value, ProcessSubmitTypeEnum::APPLY->value);
@@ -428,56 +430,55 @@ class ProcessInstanceService extends BaseService implements IProcessInstanceServ
         return $vo->toArray();
     }
 
-public function calculateTimeDifference($startTimestamp, $endTimestamp): string
-{
-    // 确保开始时间小于结束时间
-    if ($startTimestamp > $endTimestamp) {
-        return "结束时间必须大于开始时间";
+    public function calculateTimeDifference($startTimestamp, $endTimestamp): string
+    {
+        // 确保开始时间小于结束时间
+        if ($startTimestamp > $endTimestamp) {
+            return "结束时间必须大于开始时间";
+        }
+
+        // 计算时间差
+        $diffInSeconds = $endTimestamp - $startTimestamp;
+
+        // 计算各个时间单位
+        $years         = floor($diffInSeconds / (365 * 24 * 60 * 60));
+        $diffInSeconds -= $years * (365 * 24 * 60 * 60);
+
+        $months        = floor($diffInSeconds / (30 * 24 * 60 * 60));
+        $diffInSeconds -= $months * (30 * 24 * 60 * 60);
+
+        $days          = floor($diffInSeconds / (24 * 60 * 60));
+        $diffInSeconds -= $days * (24 * 60 * 60);
+
+        $hours         = floor($diffInSeconds / (60 * 60));
+        $diffInSeconds -= $hours * (60 * 60);
+
+        $minutes = floor($diffInSeconds / 60);
+        $seconds = $diffInSeconds % 60;
+
+        // 构建输出字符串
+        $result = [];
+        if ($years > 0) {
+            $result[] = "{$years}年";
+        }
+        if ($months > 0) {
+            $result[] = "{$months}月";
+        }
+        if ($days > 0) {
+            $result[] = "{$days}天";
+        }
+        if ($hours > 0) {
+            $result[] = "{$hours}小时";
+        }
+        if ($minutes > 0) {
+            $result[] = "{$minutes}分钟";
+        }
+        if ($seconds > 0 || empty($result)) { // 如果没有其他单位，显示秒
+            $result[] = "{$seconds}秒";
+        }
+
+        return implode(' ', $result);
     }
-
-    // 计算时间差
-    $diffInSeconds = $endTimestamp - $startTimestamp;
-
-    // 计算各个时间单位
-    $years = floor($diffInSeconds / (365 * 24 * 60 * 60));
-    $diffInSeconds -= $years * (365 * 24 * 60 * 60);
-
-    $months = floor($diffInSeconds / (30 * 24 * 60 * 60));
-    $diffInSeconds -= $months * (30 * 24 * 60 * 60);
-
-    $days = floor($diffInSeconds / (24 * 60 * 60));
-    $diffInSeconds -= $days * (24 * 60 * 60);
-
-    $hours = floor($diffInSeconds / (60 * 60));
-    $diffInSeconds -= $hours * (60 * 60);
-
-    $minutes = floor($diffInSeconds / 60);
-    $seconds = $diffInSeconds % 60;
-
-    // 构建输出字符串
-    $result = [];
-    if ($years > 0) {
-        $result[] = "{$years}年";
-    }
-    if ($months > 0) {
-        $result[] = "{$months}月";
-    }
-    if ($days > 0) {
-        $result[] = "{$days}天";
-    }
-    if ($hours > 0) {
-        $result[] = "{$hours}小时";
-    }
-    if ($minutes > 0) {
-        $result[] = "{$minutes}分钟";
-    }
-    if ($seconds > 0 || empty($result)) { // 如果没有其他单位，显示秒
-        $result[] = "{$seconds}秒";
-    }
-
-    return implode(' ', $result);
-}
-
 
     public function approvalRecord(string|int $processInstanceId): array
     {
@@ -629,11 +630,10 @@ public function calculateTimeDifference($startTimestamp, $endTimestamp): string
                     }
                     $historyTask = reset($filteredTasks); // 获取筛选后的第一个元素
                 }
-
                 $args = new Dict();
-                $args->putAll(json_decode($processInstance->getData('variable'), true));
+                $args->putAll($processInstance->getData('variable'));
                 if ($historyTask) {
-                    $args->putAll(json_decode($historyTask->getData('variable')));
+                    $args->putAll($historyTask->getData('variable'));
                 }
                 if (!empty($output->getExpr()) && $nodeModel instanceof DecisionModel && $defaultDecisionInputModel !== null) {
                     //表达式处理

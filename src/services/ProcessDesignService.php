@@ -145,12 +145,24 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
                     AssertHelper::notNull($operation, 'operation 不能为空');
                     $model->set('is_deployed', 1);
                     $model->set('update_user', $operation);
-                    $latestHistory = $model->history->sortByDesc('create_time')->first();
+
+                    $latestHistory = null;
+                    if (!empty($model) && !empty($model->history)) {
+                        $latestHistory = $model->history->sort(function ($a, $b) {
+                            return $b->create_time <=> $a->create_time; // 降序排序
+                        })->first(); // 获取第一个元素
+                    }
                     AssertHelper::notNull($latestHistory, '流程设计不能为空');
                     $model->save();
                     $processDefineService = new  ProcessDefineService();
-                    $content              = json_decode($latestHistory->getData('content'), true);
+                    $content              = $latestHistory->getData('content');
                     AssertHelper::notNull($content, '请先设计流程');
+                    if (is_string($content)) {
+                        $content = json_decode($latestHistory->getData('content'), true);
+                    }
+                    if (is_object($content)) {
+                        $content = (array)$content;
+                    }
                     $content['version'] = $latestHistory->getData('version');//追加版本
                     return $processDefineService->deploy(ArrayHelper::arrayToObject($content), $operation);
                 } catch (\Throwable $e) {
@@ -162,6 +174,7 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
         }
     }
 
+
     public function redeploy(string $processDesignId, string|int $operation): bool
     {
 
@@ -172,12 +185,23 @@ class ProcessDesignService extends BaseService implements IProcessDesignService
                 AssertHelper::notNull($operation, 'operation 不能为空');
                 $model->set('is_deployed', 1);
                 $model->set('update_user', $operation);
-                $latestHistory = $model->history->sortByDesc('create_time')->first();
+                $latestHistory = null;
+                if (!empty($model) && !empty($model->history)) {
+                    $latestHistory = $model->history->sort(function ($a, $b) {
+                        return $b->create_time <=> $a->create_time; // 降序排序
+                    })->first(); // 获取第一个元素
+                }
                 AssertHelper::notNull($latestHistory, '流程设计不能为空');
                 $model->save();
                 $processDefineService = new  ProcessDefineService();
-                $content              = json_decode($latestHistory->getData('content'), true);
+                $content              = $latestHistory->getData('content');
                 AssertHelper::notNull($content, '请先设计流程');
+                if (is_string($content)) {
+                    $content = json_decode($latestHistory->getData('content'), true);
+                }
+                if (is_object($content)) {
+                    $content = (array)$content;
+                }
                 $lastDefineModel = $processDefineService->dao->selectList(['name' => $model->getData('name')], '*', 0, 0, 'version', [], true)->last();
                 AssertHelper::notNull($lastDefineModel, '该流程未部署,请先部署流程');
                 return $processDefineService->redeploy($lastDefineModel->getData('id'), ArrayHelper::arrayToObject($content), $operation);

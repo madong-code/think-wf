@@ -44,14 +44,14 @@ use madong\interface\IDict;
 use madong\think\wf\dao\ProcessInstanceDao;
 use madong\think\wf\model\virtual\HighLightVirtual;
 use madong\ingenious\enums\YourEnum;
-use support\Container;
+
 
 class ProcessInstanceService extends BaseService implements IProcessInstanceService
 {
 
     public function __construct()
     {
-        $this->dao = Container::make(ProcessInstanceDao::class);
+        $this->dao = new ProcessInstanceDao();
     }
 
     public function created(object $param): ?IProcessInstance

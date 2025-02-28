@@ -23,14 +23,14 @@ use madong\ingenious\libs\utils\Pagination;
 use madong\ingenious\libs\utils\ProcessFlowUtils;
 use madong\ingenious\libs\utils\PropertyCopier;
 use madong\think\wf\dao\ProcessInstanceHistoryDao;
-use support\Container;
+
 
 class ProcessInstanceHistoryService extends BaseService implements IProcessInstanceHistoryService
 {
 
     public function __construct()
     {
-        $this->dao = Container::make(ProcessInstanceHistoryDao::class);
+        $this->dao = new ProcessInstanceHistoryDao();
     }
 
     public function created(object $param): ?IProcessInstanceHistory

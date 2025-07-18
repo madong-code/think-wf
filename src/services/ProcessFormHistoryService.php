@@ -34,7 +34,7 @@ class ProcessFormHistoryService extends BaseService implements IProcessFormHisto
             $currentVersion = (float)$history->getData('version');
             $newVersion     = round($currentVersion + 0.1, 1);
         }
-        $param->versions    = $newVersion;
+        $param->version    = $newVersion;
         $param->create_time = time();
         unset($param->id);
         return $this->dao->save((array)$param);
